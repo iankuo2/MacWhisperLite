@@ -119,44 +119,83 @@ class TranscriptionViewModel: ObservableObject {
     
     // MARK: - File Transcription
     func transcribe(url: URL, context: ModelContext) async {
+
         isTranscribing = true
         transcript = ""
-        
-        defer { url.stopAccessingSecurityScopedResource() }
-        
+
+        var workingURL = url
+        var temporaryWAVURL: URL?
+
+        defer {
+            url.stopAccessingSecurityScopedResource()
+
+            if let temporaryWAVURL {
+                try? FileManager.default.removeItem(
+                    at: temporaryWAVURL
+                )
+            }
+
+            isTranscribing = false
+        }
+
         do {
-            let audioFile = try AVAudioFile(forReading: url)
-            let totalDuration = Double(audioFile.length) / audioFile.processingFormat.sampleRate
-            
+
+            if url.pathExtension.lowercased() == "ogg" {
+
+                let converter = AudioConversionService()
+
+                let convertedURL = try await converter.convertOGGToWAV(
+                    inputURL: url
+                )
+
+                workingURL = convertedURL
+                temporaryWAVURL = convertedURL
+            }
+
+            let audioFile = try AVAudioFile(
+                forReading: workingURL
+            )
+
+            let totalDuration =
+                Double(audioFile.length) /
+                audioFile.processingFormat.sampleRate
+
             let segmentDuration: TimeInterval = 30.0
             var currentTime: TimeInterval = 0.0
- 
+
             while currentTime < totalDuration {
+
                 let remainingTime = totalDuration - currentTime
-                let currentChunkDuration = min(segmentDuration, remainingTime)
-                
-                // Transcribe chunk using active engine actor instance
+
+                let currentChunkDuration =
+                    min(segmentDuration, remainingTime)
+
                 let segmentText = try await currentEngine.transcribeSegment(
-                    audioURL: url,
+                    audioURL: workingURL,
                     startTime: currentTime,
                     duration: currentChunkDuration
                 )
-                
-                let cleanedSegment = segmentText.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines)
-                
+
+                let cleanedSegment = segmentText.trimmingCharacters(
+                    in: .whitespacesAndNewlines
+                )
+
                 if !cleanedSegment.isEmpty {
+
                     if transcript.isEmpty {
                         transcript = cleanedSegment
                     } else {
                         transcript += " " + cleanedSegment
                     }
                 }
-                
+
                 currentTime += segmentDuration
             }
+
             finalizeTranscription(context: context, url: url)
-            
+
         } catch {
+
             transcript = "File transcription error: \(error.localizedDescription)"
         }
         
