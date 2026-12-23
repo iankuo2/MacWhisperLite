@@ -1,0 +1,29 @@
+File,Category,Declared Types,Imports
+MacWhisperLite/MacWhisperLiteApp.swift,View,MacWhisperLiteApp,import
+MacWhisperLite/Models/WhisperModel.swift,Model,WhisperModel,enum
+MacWhisperLite/Services/AIChatService.swift,Other,AIChatService,FoundationModels; internal
+MacWhisperLite/Services/AudioConversionService.swift,Audio,AudioConversionService; ConversionError,struct
+MacWhisperLite/Services/AudioInputStatus.swift,Audio,AudioDeviceDetector; AudioInputStatus,import
+MacWhisperLite/Services/LiveInputManager.swift,Other,LiveAudioSource; LiveInputManager,import
+MacWhisperLite/Services/SegmenterService.swift,Other,SegmenterService,struct
+MacWhisperLite/Services/SystemAudioCaptureManager.swift,Audio,SystemAudioCaptureManager,import
+MacWhisperLite/Services/TranscriptExporter.swift,Other,ExportFormat; TranscriptExporter,import; struct
+MacWhisperLite/Services/TranscriptItem.swift,Other,TranscriptItem,import
+MacWhisperLite/Services/TranscriptSegment.swift,Other,TranscriptSegment,struct
+MacWhisperLite/Services/TranscriptionEngine.swift,Engine,TranscriptionEngine,protocol
+MacWhisperLite/Services/TranscriptionEngineFactory.swift,Engine,EngineType; TranscriptionEngineFactory,
+MacWhisperLite/Services/WhisperCppEngine.swift,Engine,WhisperCppEngine; WhisperError,extension; import
+MacWhisperLite/Services/WhisperKitEngine.swift,Engine,WhisperKitEngine,import
+MacWhisperLite/Services/WhisperService.swift,Audio,WhisperError; WhisperService,import
+MacWhisperLite/ViewModels/TranscriptionViewModel.swift,ViewModel,TranscriptionViewModel,AVFoundation; import; internal
+MacWhisperLite/Views/ContentView.swift,View,ContentView; SidebarSelection,enum; import
+MacWhisperLite/Views/DashboardGridView.swift,View,DashboardAction; DashboardGridView; DashboardItem; GridButton,enum
+MacWhisperLite/Views/DropZoneView.swift,View,DropZoneView,import; struct
+MacWhisperLite/Views/LiveCaptionsView.swift,View,LiveCaptionsView,import
+MacWhisperLite/Views/ModelPickerView.swift,View,ModelPickerView,struct
+MacWhisperLite/Views/SearchTextToolView.swift,View,SearchTextToolView,struct
+MacWhisperLite/Views/SegmentsView.swift,View,SegmentsView,struct
+MacWhisperLite/Views/ToolbarView.swift,View,ToolbarView,import; struct
+MacWhisperLiteTests/MacWhisperLiteTests.swift,Other,MacWhisperLiteTests,QuartzCore; import
+MacWhisperLiteUITests/MacWhisperLiteUITests.swift,Other,MacWhisperLiteUITests,final
+MacWhisperLiteUITests/MacWhisperLiteUITestsLaunchTests.swift,Other,MacWhisperLiteUITestsLaunchTests; var,final
