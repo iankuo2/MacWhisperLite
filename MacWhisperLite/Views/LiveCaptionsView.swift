@@ -15,11 +15,24 @@
 
 import SwiftUI
 import SwiftData
+import Translation
 
 struct LiveCaptionsView: View {
     @ObservedObject var viewModel: TranscriptionViewModel
     @Environment(\.modelContext) private var modelContext
-    
+
+    //Keep TranslationSession Synced on Either Language Picker Change
+    @State private var translationConfig: TranslationSession.Configuration?
+    @State private var translatedConfirmed: String = ""
+
+    private var displayedTranscript: String {
+            let isEnToZhHant = viewModel.sourceLanguage == "en"
+                && viewModel.targetLanguage == .traditionalChinese
+            if isEnToZhHant && !translatedConfirmed.isEmpty {
+                return translatedConfirmed
+            }
+            return viewModel.transcript
+    }
     // Tracks the current detected microphone name for the UI label
     @State private var detectedMicName: String = "No Microphone"
     
@@ -37,7 +50,7 @@ struct LiveCaptionsView: View {
                                 .frame(maxWidth: .infinity, alignment: .center)
                                 .padding(.top, 40)
                         } else {
-                            Text(viewModel.transcript)
+                            Text(displayedTranscript)
                                 .font(.system(.title2, design: .rounded))
                                 .fontWeight(.medium)
                                 .foregroundColor(.primary)
@@ -48,13 +61,15 @@ struct LiveCaptionsView: View {
                     }
                     .padding(24)
                 }
-                // Automatically scroll down as more live text populates the canvas
-                .onChange(of: viewModel.transcript) { _, _ in
+                // Scroll whenever either raw or translated caption text changes
+                .onChange(of: displayedTranscript) { _, newText in
+                    guard !newText.isEmpty else { return }
                     withAnimation(.easeOut(duration: 0.2)) {
                         proxy.scrollTo("BottomMarker", anchor: .bottom)
                     }
                 }
             }
+
             
             Divider()
             
@@ -78,7 +93,94 @@ struct LiveCaptionsView: View {
                 .foregroundColor(viewModel.isLiveRecording ? .red : .blue)
                 
                 Spacer()
-                
+                // Add the Source & Target Language Pickers
+
+                // Spoken (Source) Language Picker
+                Menu {
+                    Button {
+                        viewModel.sourceLanguage = "zh"
+                    } label: {
+                        HStack {
+                            Text("Chinese")
+                            if viewModel.sourceLanguage == "zh" {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+
+                    Button {
+                        viewModel.sourceLanguage = "en"
+                    } label: {
+                        HStack {
+                            Text("English")
+                            if viewModel.sourceLanguage == "en" {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "waveform")
+                            .foregroundColor(.secondary)
+                        Text(viewModel.sourceLanguage == "zh" ? "ZH" : "EN")
+                        Image(systemName: "chevron.down")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color(NSColor.controlBackgroundColor))
+                    .cornerRadius(6)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help("Spoken audio language")
+
+                Image(systemName: "arrow.right")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+
+                // Output (Target) Language Picker
+                Menu {
+                    Button {
+                        viewModel.targetLanguage = .traditionalChinese
+                    } label: {
+                        HStack {
+                            Text("繁體中文 (Traditional)")
+                            if viewModel.targetLanguage == .traditionalChinese {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+
+                    Button {
+                        viewModel.targetLanguage = .english
+                    } label: {
+                        HStack {
+                            Text("English")
+                            if viewModel.targetLanguage == .english {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "captions.bubble")
+                            .foregroundColor(.secondary)
+                        Text(viewModel.targetLanguage == .traditionalChinese ? "繁中" : "EN")
+                        Image(systemName: "chevron.down")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color(NSColor.controlBackgroundColor))
+                    .cornerRadius(6)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .help("Caption output language")
+
                 // Audio Source Selector Dropdown Button
                 Menu {
                     Menu("Microphone") {
@@ -132,9 +234,43 @@ struct LiveCaptionsView: View {
         }
         .onAppear {
             refreshHardwareStatus()
+            syncTranslationConfig()
+        }
+        .onChange(of: viewModel.sourceLanguage) { _, _ in
+            syncTranslationConfig()
+        }
+        .onChange(of: viewModel.targetLanguage) { _, _ in
+            syncTranslationConfig()
+        }
+        .onChange(of: viewModel.transcript) { _, _ in
+            translationConfig?.invalidate()
+        }
+        .translationTask(translationConfig) { session in
+            let sourceText = viewModel.transcript
+            guard !sourceText.isEmpty else {
+                translatedConfirmed = ""
+                return
+            }
+            if let response = try? await session.translate(sourceText) {
+                translatedConfirmed = response.targetText
+                    .applyingTransform(StringTransform("Hans-Hant"), reverse: false)
+                    ?? response.targetText
+            }
+        }
+
+    }
+    private func syncTranslationConfig() {
+        if viewModel.sourceLanguage == "en" && viewModel.targetLanguage == .traditionalChinese {
+            translationConfig = TranslationSession.Configuration(
+                source: Locale.Language(identifier: "en"),
+                target: Locale.Language(identifier: "zh-Hant")
+            )
+        } else {
+            translationConfig = nil
+            translatedConfirmed = ""
         }
     }
-    
+
     /// Queries hardware layer to display the active device string
     private func refreshHardwareStatus() {
         let status = AudioDeviceDetector.checkAudioInputStatus()

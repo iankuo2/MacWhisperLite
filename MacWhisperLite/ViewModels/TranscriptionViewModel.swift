@@ -39,12 +39,28 @@ class TranscriptionViewModel: ObservableObject {
     @Published var currentFileName: String = "Untitled Audio"
     @Published var selectedDevice: LiveAudioSource = .microphone
     
+    @Published var sourceLanguage: String = "zh" {
+           didSet {
+               guard oldValue != sourceLanguage else { return }
+               restartLiveStreamIfNeeded()
+           }
+       }
+
+       @Published var targetLanguage: CaptionOutputLanguage = .traditionalChinese {
+           didSet {
+               guard oldValue != targetLanguage else { return }
+               restartLiveStreamIfNeeded()
+           }
+       }
+    
     @Published var alertMessage: String? = nil
     @Published var showAlert = false
     
     // Hardware monitoring
     @Published var hasMicrophoneConnected: Bool = false
     @Published var activeMicrophoneName: String = "No Microphone"
+    
+   
     
     // MARK: - Private Engine & Manager References
     private var currentEngine: any TranscriptionEngine
@@ -217,17 +233,39 @@ class TranscriptionViewModel: ObservableObject {
                 return
             }
         
-            transcript = "Listening..."
+            transcript = ""
             isLiveRecording = true
             
             do {
-                try liveInputManager.startStreaming(source: selectedDevice)
+                try liveInputManager.startStreaming(
+                    source: selectedDevice,
+                    sourceLanguage: sourceLanguage,
+                    targetLanguage: targetLanguage
+                )
             } catch {
                 transcript = "Microphone access failed: \(error.localizedDescription)"
                 isLiveRecording = false
             }
         }
     }
+
+    private func restartLiveStreamIfNeeded() {
+        guard isLiveRecording else { return }
+        liveInputManager.stopStreaming()
+        transcript = ""
+
+        do {
+            try liveInputManager.startStreaming(
+                source: selectedDevice,
+                sourceLanguage: sourceLanguage,
+                targetLanguage: targetLanguage
+            )
+        } catch {
+            transcript = "Microphone access failed: \(error.localizedDescription)"
+            isLiveRecording = false
+        }
+    }
+
     
     // MARK: - Save Transcript
     func finalizeTranscription(context: ModelContext, url: URL?) {
