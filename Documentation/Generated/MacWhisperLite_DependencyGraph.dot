@@ -13,7 +13,7 @@ digraph MacWhisperLite {
   f8 [fillcolor="#F3F4F6", label="MacWhisperLite/MacWhisperLite/Services/TranscriptExporter.swift\nExportFormat, TranscriptExporter"];
   f9 [fillcolor="#F3F4F6", label="MacWhisperLite/MacWhisperLite/Services/TranscriptItem.swift\nTranscriptItem"];
   f10 [fillcolor="#F3F4F6", label="MacWhisperLite/MacWhisperLite/Services/TranscriptSegment.swift\nTranscriptSegment"];
-  f11 [fillcolor="#FFE5CC", label="MacWhisperLite/MacWhisperLite/Services/TranscriptionEngine.swift\nTranscriptionEngine"];
+  f11 [fillcolor="#FFE5CC", label="MacWhisperLite/MacWhisperLite/Services/TranscriptionEngine.swift\nCaptionOutputLanguage, TranscriptionEngine"];
   f12 [fillcolor="#FFE5CC", label="MacWhisperLite/MacWhisperLite/Services/TranscriptionEngineFactory.swift\nEngineType, TranscriptionEngineFactory"];
   f13 [fillcolor="#FFE5CC", label="MacWhisperLite/MacWhisperLite/Services/WhisperCppEngine.swift\nWhisperCppEngine, WhisperError"];
   f14 [fillcolor="#FFE5CC", label="MacWhisperLite/MacWhisperLite/Services/WhisperKitEngine.swift\nWhisperKitEngine"];

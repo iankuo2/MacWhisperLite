@@ -10,7 +10,7 @@ MacWhisperLite/Services/SystemAudioCaptureManager.swift,Audio,SystemAudioCapture
 MacWhisperLite/Services/TranscriptExporter.swift,Other,ExportFormat; TranscriptExporter,import; struct
 MacWhisperLite/Services/TranscriptItem.swift,Other,TranscriptItem,import
 MacWhisperLite/Services/TranscriptSegment.swift,Other,TranscriptSegment,struct
-MacWhisperLite/Services/TranscriptionEngine.swift,Engine,TranscriptionEngine,protocol
+MacWhisperLite/Services/TranscriptionEngine.swift,Engine,CaptionOutputLanguage; TranscriptionEngine,enum
 MacWhisperLite/Services/TranscriptionEngineFactory.swift,Engine,EngineType; TranscriptionEngineFactory,
 MacWhisperLite/Services/WhisperCppEngine.swift,Engine,WhisperCppEngine; WhisperError,extension; import
 MacWhisperLite/Services/WhisperKitEngine.swift,Engine,WhisperKitEngine,import
@@ -19,7 +19,7 @@ MacWhisperLite/ViewModels/TranscriptionViewModel.swift,ViewModel,TranscriptionVi
 MacWhisperLite/Views/ContentView.swift,View,ContentView; SidebarSelection,enum; import
 MacWhisperLite/Views/DashboardGridView.swift,View,DashboardAction; DashboardGridView; DashboardItem; GridButton,enum
 MacWhisperLite/Views/DropZoneView.swift,View,DropZoneView,import; struct
-MacWhisperLite/Views/LiveCaptionsView.swift,View,LiveCaptionsView,import
+MacWhisperLite/Views/LiveCaptionsView.swift,View,LiveCaptionsView,import; struct
 MacWhisperLite/Views/ModelPickerView.swift,View,ModelPickerView,struct
 MacWhisperLite/Views/SearchTextToolView.swift,View,SearchTextToolView,struct
 MacWhisperLite/Views/SegmentsView.swift,View,SegmentsView,struct

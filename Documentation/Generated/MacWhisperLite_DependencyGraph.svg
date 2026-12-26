@@ -153,7 +153,7 @@
 <title>f11</title>
 <path fill="#ffe5cc" stroke="#64748b" d="M3688.94,-937C3688.94,-937 3394.28,-937 3394.28,-937 3388.28,-937 3382.28,-931 3382.28,-925 3382.28,-925 3382.28,-913 3382.28,-913 3382.28,-907 3388.28,-901 3394.28,-901 3394.28,-901 3688.94,-901 3688.94,-901 3694.94,-901 3700.94,-907 3700.94,-913 3700.94,-913 3700.94,-925 3700.94,-925 3700.94,-931 3694.94,-937 3688.94,-937"/>
 <text xml:space="preserve" text-anchor="middle" x="3541.61" y="-920.75" font-family="Helvetica,sans-Serif" font-size="10.00">MacWhisperLite/MacWhisperLite/Services/TranscriptionEngine.swift</text>
-<text xml:space="preserve" text-anchor="middle" x="3541.61" y="-909.5" font-family="Helvetica,sans-Serif" font-size="10.00">TranscriptionEngine</text>
+<text xml:space="preserve" text-anchor="middle" x="3541.61" y="-909.5" font-family="Helvetica,sans-Serif" font-size="10.00">CaptionOutputLanguage, TranscriptionEngine</text>
 </g>
 <!-- f5&#45;&gt;f11 -->
 <g id="edge9" class="edge">
